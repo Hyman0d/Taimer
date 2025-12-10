@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⏱️ Таймер</title>
+  
+  <style>
+    /* ========== ОБЩИЕ СТИЛИ ========== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    
+    /* ========== КОНТЕЙНЕР ========== */
+    .container {
+      background: white;
+      border-radius: 30px;
+      padding: 40px;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+    
+    /* ========== ЗАГОЛОВОК ========== */
+    h1 {
+      font-size: 36px;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+    
+    /* ========== ДИСПЛЕЙ ВРЕМЕНИ ========== */
+    .time-display {
+      font-size: 80px;
+      font-weight: bold;
+      color: #333;
+      margin: 30px 0;
+      font-variant-numeric: tabular-nums; /* Моноширинные цифры */
+      letter-spacing: 5px;
+    }
+    
+    /* Когда время заканчивается - красный цвет */
+    .time-display.warning {
+      color: #ff4757;
+      animation: pulse 1s ease infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    /* ========== ПРОГРЕСС БАР ========== */
+    .progress-container {
+      width: 100%;
+      height: 12px;
+      background: #f0f0f0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+    
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      width: 100%;
+      transition: width 0.3s ease;
+      border-radius: 10px;
+    }
+    
+    /* ========== ВЫБОР ВРЕМЕНИ ========== */
+    .time-selector {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    
+    .time-btn {
+      padding: 12px 24px;
+      border: 2px solid #ddd;
+      background: white;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    
+    .time-btn:hover {
+      border-color: #667eea;
+      color: #667eea;
+      transform: translateY(-2px);
+    }
+    
+    .time-btn.active {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border-color: transparent;
+    }
+    
+    /* ========== КАСТОМНОЕ ВРЕМЯ ========== */
+    .custom-time {
+      margin: 20px 0;
+    }
+    
+    .custom-time input {
+      width: 80px;
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      font-size: 18px;
+      text-align: center;
+      margin: 0 5px;
+    }
+    
+    .custom-time input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    /* ========== КНОПКИ УПРАВЛЕНИЯ ========== */
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 30px;
+    }
+    
+    button {
+      padding: 15px 30px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      flex: 1;
+      max-width: 150px;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .btn-start {
+      background: linear-gradient(135deg, #43e97b, #38f9d7);
+      color: white;
+    }
+    
+    .btn-pause {
+      background: linear-gradient(135deg, #fa709a, #fee140);
+      color: white;
+    }
+    
+    .btn-reset {
+      background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+      color: white;
+    }
+    
+    /* Скрытая кнопка */
+    .hidden {
+      display: none;
+    }
+    
+    /* ========== СТАТУС ========== */
+    .status {
+      margin-top: 20px;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    
+    .status.running {
+      background: #d4edda;
+      color: #155724;
+    }
+    
+    .status.paused {
+      background: #fff3cd;
+      color: #856404;
+    }
+    
+    .status.finished {
+      background: #f8d7da;
+      color: #721c24;
+    }
+.blue-btn {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 10px; /* ← ставим такое же, как у другой кнопки */
+    cursor: pointer;
+}
+.blue-btn:hover {
+    background-color: #0056b3;
+}
+
+  </style>
+</head>
+<body>
+  
+  <div class="container">
+    <h1>⏱️ Таймер</h1>
+    <p class="subtitle">Выбери время и нажми Старт!</p>
+    
+    <!-- Дисплей времени -->
+    <div class="time-display" id="timeDisplay">00:00</div>
+    
+    <!-- Прогресс бар -->
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    
+    <!-- Быстрый выбор времени -->
+    <div class="time-selector" id="timeSelector">
+      <button class="time-btn" onclick="setQuickTime(1)">1 мин</button>
+      <button class="time-btn" onclick="setQuickTime(5)">5 мин</button>
+      <button class="time-btn" onclick="setQuickTime(10)">10 мин</button>
+      <button class="time-btn" onclick="setQuickTime(15)">15 мин</button>
+      <button class="time-btn" onclick="setQuickTime(25)">25 мин</button>
+    </div>
+    
+    <!-- Кастомное время -->
+    <div class="custom-time">
+      <label>Или установи своё:</label><br>
+      <input type="number" id="customMinutes" min="0" max="99" value="0" placeholder="мин">
+      :
+      <input type="number" id="customSeconds" min="0" max="59" value="30" placeholder="сек">
+      <button onclick="setCustomTime()" style="padding: 10px 20px; max-width: none;">Установить</button>
+    </div>
+    
+    <!-- Кнопки управления -->
+    <div class="controls">
+      <button class="btn-start" id="startBtn" onclick="startTimer()">▶ Старт</button>
+      <button class="btn-pause hidden" id="pauseBtn" onclick="pauseTimer()">⏸ Пауза</button>
+      <button class="btn-reset" onclick="resetTimer()">🔄 Сброс</button>
+      <button class="blue-btn" onclick="add10()">+10 сек</button>
+    </div>
+    
+    <!-- Статус -->
+    <div class="status" id="status"></div>
+  </div>
+  
+  <script>
+    // ========== ПЕРЕМЕННЫЕ ==========
+    
+    let totalSeconds = 0; // Общее время в секундах
+    let remainingSeconds = 0; // Оставшееся время
+    let timerInterval = null; // Ссылка на интервал (чтобы можно было остановить)
+    let isRunning = false; // Запущен ли таймер
+    
+    // Получаем элементы
+    const timeDisplay = document.getElementById('timeDisplay');
+    const progressBar = document.getElementById('progressBar');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const status = document.getElementById('status');
+    
+    // ========== ФУНКЦИЯ: ФОРМАТИРОВАНИЕ ВРЕМЕНИ ==========
+    // Превращает секунды в формат ММ:СС
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60); // Делим на 60 = минуты
+      const secs = seconds % 60; // Остаток от деления = секунды
+      
+      // Добавляем 0 если число меньше 10 (01, 02, 03...)
+      // toString() превращает число в строку
+      // padStart(2, '0') добавляет 0 в начало если длина меньше 2
+      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+    
+    // ========== ФУНКЦИЯ: ОБНОВИТЬ ДИСПЛЕЙ ==========
+    function updateDisplay() {
+      timeDisplay.textContent = formatTime(remainingSeconds);
+      
+      // Обновляем прогресс бар
+      if (totalSeconds > 0) {
+        const progress = (remainingSeconds / totalSeconds) * 100;
+        progressBar.style.width = progress + '%';
+      }
+      
+      // Если осталось меньше 10 секунд - делаем красным
+      if (remainingSeconds <= 10 && remainingSeconds > 0) {
+        timeDisplay.classList.add('warning');
+      } else {
+        timeDisplay.classList.remove('warning');
+      }
+    }
+    
+    // ========== ФУНКЦИЯ: БЫСТРЫЙ ВЫБОР ВРЕМЕНИ ==========
+    function setQuickTime(minutes) {
+      if (isRunning) return; // Если таймер запущен - игнорируем
+      
+      totalSeconds = minutes * 60; // Минуты × 60 = секунды
+      remainingSeconds = totalSeconds;
+      updateDisplay();
+      updateStatus('Время установлено!');
+      
+      // Убираем active класс со всех кнопок
+      document.querySelectorAll('.time-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      
+      // Добавляем active на нажатую кнопку
+      event.target.classList.add('active');
+    }
+    
+    // ========== ФУНКЦИЯ: КАСТОМНОЕ ВРЕМЯ ==========
+    function setCustomTime() {
+      if (isRunning) return;
+      
+      const mins = parseInt(document.getElementById('customMinutes').value) || 0;
+      const secs = parseInt(document.getElementById('customSeconds').value) || 0;
+      
+      totalSeconds = (mins * 60) + secs;
+      remainingSeconds = totalSeconds;
+      
+      if (totalSeconds === 0) {
+        alert('Установи время больше 0!');
+        return;
+      }
+      
+      updateDisplay();
+      updateStatus('Время установлено!');
+    }
+    
+    // ========== ФУНКЦИЯ: СТАРТ ТАЙМЕРА ==========
+    function startTimer() {
+      if (remainingSeconds === 0) {
+        alert('Сначала выбери время!');
+        return;
+      }
+      
+      isRunning = true;
+      
+      // Показываем кнопку Пауза, скрываем Старт
+      startBtn.classList.add('hidden');
+      pauseBtn.classList.remove('hidden');
+      
+      updateStatus('⏱️ Таймер запущен!', 'running');
+      
+      // setInterval - выполняет функцию каждые X миллисекунд
+      // 1000 мс = 1 секунда
+      timerInterval = setInterval(function() {
+        remainingSeconds--; // Уменьшаем на 1 секунду, дефолт remainingSeconds--; 
+        updateDisplay();
+        
+        // Если время закончилось
+        if (remainingSeconds <= 0) {
+          finishTimer();
+          document.body.style.background = 'purple';
+setTimeout(() => {
+  document.body.style.background = '';
+}, 500);
+
+        }
+      }, 1000); // Каждую секунду (1000 мс)
+    }
+    
+    // ========== ФУНКЦИЯ: ПАУЗА ==========
+    function pauseTimer() {
+      isRunning = false;
+      
+      // clearInterval останавливает setInterval
+      clearInterval(timerInterval);
+      
+      // Показываем кнопку Старт, скрываем Пауза
+      startBtn.classList.remove('hidden');
+      pauseBtn.classList.add('hidden');
+      
+      updateStatus('⏸️ Пауза', 'paused');
+    }
+    
+    // ========== ФУНКЦИЯ: СБРОС ==========
+    function resetTimer() {
+      isRunning = false;
+      clearInterval(timerInterval);
+      
+      remainingSeconds = totalSeconds;
+      updateDisplay();
+      
+      startBtn.classList.remove('hidden');
+      pauseBtn.classList.add('hidden');
+      
+      updateStatus('Таймер сброшен');
+    }
+    
+    // ========== ФУНКЦИЯ: ЗАВЕРШЕНИЕ ==========
+    function finishTimer() {
+      isRunning = false;
+      clearInterval(timerInterval);
+      
+      startBtn.classList.remove('hidden');
+      pauseBtn.classList.add('hidden');
+      
+      updateStatus('⏰ Время вышло!', 'finished');
+      
+      // Звуковое уведомление (работает не во всех браузерах)
+      try {
+        // Создаём простой звук
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.frequency.value = 800; // Частота звука дефолт 800
+        gainNode.gain.value = 0.3; // Громкость
+        
+        oscillator.start();
+        
+        // Останавливаем через 0.5 секунды
+        setTimeout(() => oscillator.stop(), 500);
+      } catch (e) {
+        console.log('Звук не поддерживается');
+      }
+      
+      // Вибрация на телефоне (если поддерживается)
+      if (navigator.vibrate) {
+        navigator.vibrate([200, 100, 200]); // Паттерн вибрации
+      }
+    }
+    
+    // ========== ФУНКЦИЯ: ОБНОВИТЬ СТАТУС ==========
+    function updateStatus(message, type = '') {
+      status.textContent = message;
+      status.className = 'status ' + type;
+    }
+    // ======== ФУНКЦИЯ +10 СЕКУНДУ ==========
+    function add10() {
+  remainingSeconds += 10;
+  updateDisplay();
+}
+
+    // ========== ПЕРВЫЙ ЗАПУСК ==========
+    updateDisplay();
+    updateStatus('Выбери время и нажми Старт!');
+  </script>
+  
+</body>
+</html>
